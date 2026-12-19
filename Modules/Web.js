@@ -2,7 +2,7 @@
 function openLink(input) {
     const url = input.trim().replace(/^open:\b\s*/i, ''); // Trim spaces and replace "open"
     if ((url === "developer") || (url === "dev")) {
-        const website = 'https://joeljolly.pages.dev';
+        const website = 'https://joeljolly.vercel.app?source=elsa';
         window.open(website, '_blank');
     } else if (url.includes("https://") || url.includes('www.')) {
         window.open(url, '_blank');
