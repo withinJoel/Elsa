@@ -1,0 +1,18 @@
+# Working on Elsa
+
+Keep shared instructions here. Agent-specific files should only load or point to this file.
+
+## Find the relevant code
+
+- `App.js` runs the Electron main process. Keep privileged operations behind the narrow API in `preload.js`.
+- `index.html` loads classic renderer scripts that share globals. Check for name collisions and avoid assuming dynamically loaded scripts execute in order.
+- For terminal changes, trace keyboard handling in `Scripts/Process.js` through `runCmd` in `Modules/Commands.js` to the feature handler in `Modules/`. Register new scripts in `Modules/Modules.js` and update `Documentation/Syntax.md` when user-facing syntax changes.
+- Resolve renderer paths relative to `index.html`. Keep local API keys out of the repository and packaged assets.
+
+## Run and verify
+
+Use Node.js 24 from `.nvmrc`. Run `npm ci` for a clean install and `npm start` to launch Electron. Decline any update prompt while testing the checkout.
+
+There is no npm test script. Run `node --check <file>` on changed JavaScript files. For terminal changes, try `ver`, then `echo:hello*2` and confirm two lines of output. Press Up to recall the command. Exercise the changed behavior and report any checks you could not run.
+
+For packaging, check that `electron-packager` is available separately. `npm run package` overwrites Windows x64 build output under `dist/`. Preserve tracked installer sources there.
