@@ -85,6 +85,20 @@ jobs:
             gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --title "$RELEASE_TAG" --notes-file release-notes.md
           fi
 
+      - name: Clear assets from an earlier draft attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
+        run: |
+          asset_names="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+          while IFS= read -r asset_name; do
+            case "$asset_name" in
+              Elsa.exe|Elsa.exe.blockmap|Elsa-linux-x64.AppImage|Elsa-linux-x64.AppImage.blockmap|Elsa-mac-universal.dmg|Elsa-mac-universal.dmg.blockmap|Elsa-mac-universal.zip|Elsa-mac-universal.zip.blockmap|latest.yml|latest-linux.yml|latest-mac.yml)
+                gh release delete-asset "$RELEASE_TAG" "$asset_name" --yes
+                ;;
+            esac
+          done <<< "$asset_names"
+
   build:
     needs: prepare-release
     strategy:
