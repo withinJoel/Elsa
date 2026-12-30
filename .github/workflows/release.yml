@@ -159,11 +159,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.prepare-release.outputs.release_tag }}
         run: |
-          release_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.id')"
           if [[ "$RELEASE_TAG" == *-* ]]; then
-            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
-              -F draft=false -F prerelease=true -f make_latest=false > /dev/null
+            gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
           else
-            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
-              -F draft=false -F prerelease=false -f make_latest=true > /dev/null
+            gh release edit "$RELEASE_TAG" --draft=false --prerelease=false --latest
           fi
