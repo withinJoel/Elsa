@@ -1,16 +1,35 @@
 ////Version
-const currentVersion = '2026.1230.0';
+const currentVersion = '2026.1230.1';
 
 ////Load Script
-function loadScript(url) {
+const pendingModuleLoads = [];
+
+function loadScript(url, optional = false) {
     const script = document.createElement('script');
     script.src = url;
     script.type = 'text/javascript';
+    script.async = false;
+
+    const loadPromise = new Promise((resolve, reject) => {
+        script.addEventListener('load', resolve, { once: true });
+        script.addEventListener('error', () => {
+            const error = new Error(`Failed to load ${url}`);
+            if (optional) {
+                console.warn(error.message);
+                resolve();
+            } else {
+                reject(error);
+            }
+        }, { once: true });
+    });
+
     document.body.appendChild(script);
+    pendingModuleLoads.push(loadPromise);
+    return loadPromise;
 }
 
 ////API
-loadScript('../../API/Apikeys.js');
+loadScript('../../API/Apikeys.js', true);
 
 ////Datasets
 loadScript('Modules/Datasets/Data.js');
@@ -67,7 +86,7 @@ loadScript('Modules/Packages/Detect Nudity.js');
 loadScript('Modules/Packages/Encoding Decoding.js');
 loadScript('Modules/Packages/Flames.js');
 loadScript('Modules/Packages/Mash.js');
-loadScript('Modules/Packages/compatibility Test.js');
+loadScript('Modules/Packages/Compatibility Test.js');
 loadScript('Modules/Packages/BFF Test.js');
 loadScript('Modules/Packages/Games.js');
 loadScript('Modules/Packages/Guess.js');
@@ -77,5 +96,7 @@ loadScript('Modules/Packages/Predict.js');
 loadScript('Modules/Packages/Remove Background.js');
 loadScript('Modules/Packages/Upscale.js');
 loadScript('Modules/Packages/Zodiac Sign.js');
+
+window.elsaModulesReady = Promise.all(pendingModuleLoads);
 
 //Made with 💖 by Joel Jolly

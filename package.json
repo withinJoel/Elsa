@@ -1,6 +1,6 @@
 {
   "name": "Elsa",
-  "version": "2026.1230.0",
+  "version": "2026.1230.1",
   "description": "Elsa",
   "main": "App.js",
   "type": "module",
@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "prestart": "install-electron",
     "start": "electron .",
     "package": "electron-builder",
     "version:next": "node Scripts/version-next.mjs",

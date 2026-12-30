@@ -12,7 +12,7 @@ npm ci
 npm start
 ```
 
-`npm ci` replaces the installed dependency tree using the lockfile. The start script runs `electron .`. Automatic update checks run only in packaged builds. See [update behavior](Electron.md#updates) for the installed app flow.
+`npm ci` replaces the installed dependency tree using the lockfile. The start lifecycle installs the Electron binary pinned by the package when it is missing, then runs `electron .`. Automatic update checks run only in packaged builds. See [update behavior](Electron.md#updates) for the installed app flow.
 
 ## Resolve files from the document
 
@@ -47,9 +47,9 @@ The release workflow runs from the repository root, regardless of where the repo
 
 Prepare a release with the UTC date format `YYYY.MMDD.N`:
 
-1. For the first release on a date, the version starts at `.0`. This checkout is already set to `2026.1230.0`.
+1. For the first release on a date, the version starts at `.0`. This checkout is now set to `2026.1230.1` because the `.0` build had to be replaced with a startup fix.
 2. For later releases, run `npm run version:next`. It picks today's UTC date, increments after the latest matching local version tag and updates [package.json](../package.json), [package-lock.json](../package-lock.json) and the renderer version in [Modules.js](../Modules/Modules.js).
-3. Commit and push the version change and any release changes. Then either run the workflow from `main` in GitHub Actions, or tag the commit as `v` plus the version (such as `v2026.1230.0`) and push the tag.
+3. Commit and push the version change and any release changes. Then either run the workflow from `main` in GitHub Actions, or tag the commit as `v` plus the version (such as `v2026.1230.1`) and push the tag.
 
 The workflow rejects a tag if its version differs from the package, lockfile or renderer. It generates the release body from all commit subjects between the previous `v*` tag and the tagged commit. The app displays that release body in its update prompt.
 

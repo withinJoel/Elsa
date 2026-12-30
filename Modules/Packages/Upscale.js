@@ -1,4 +1,3 @@
-import DOMPurify from 'dompurify';
 //Upscale
 async function upscaleAndDownloadImage(data) {
     try {

@@ -72,7 +72,13 @@ function cmd() {
     resetPrompt();
 }
 
-cmd();
+window.elsaModulesReady
+    .then(cmd)
+    .catch((error) => {
+        console.error('Elsa could not finish loading its modules:', error);
+        echo('Elsa could not finish loading its modules. Check the console for details.');
+        resetPrompt();
+    });
 
 function loop() {
     //

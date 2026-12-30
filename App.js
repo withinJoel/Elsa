@@ -7,11 +7,12 @@ import os from 'os'; // For OS details
 import { dialog } from 'electron';
 import { ipcMain } from 'electron';
 import { exec } from 'child_process'; // To execute commands
-import { autoUpdater } from 'electron-updater';
+import electronUpdater from 'electron-updater';
 
 // Handle __dirname and __filename in ESM
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const { autoUpdater } = electronUpdater;
 
 // Initialize electron-context-menu with default settings
 contextMenu({
@@ -406,7 +407,7 @@ ipcMain.handle('sleep-system', () => {
 ipcMain.handle('open-file-explorer', () => {
   return new Promise((resolve, reject) => {
     let openCommand;
-    const homeDir = require('os').homedir();
+    const homeDir = os.homedir();
 
     switch (process.platform) {
       case 'win32':
@@ -1010,16 +1011,4 @@ ipcMain.handle('get-disk-info', () => {
       resolve(stdout);
     });
   });
-});
-
-app.on('window-all-closed', function () {
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
-});
-
-app.on('activate', function () {
-  if (mainWindow === null) {
-    createWindow();
-  }
 });

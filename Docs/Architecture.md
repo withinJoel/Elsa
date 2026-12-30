@@ -5,13 +5,9 @@
 ## Startup order
 
 1. Electron reads the `main` entry in [package.json](../package.json). [App.js](../App.js) runs as an ES module, creates a BrowserWindow, selects [preload.js](../preload.js) and loads [index.html](../index.html). On DOM readiness it injects additional body and scrollbar CSS.
-2. The page creates `#log`, `#prompt` and `#input`. Its classic scripts load TensorFlow.js, BodyPix, DeepLab, OpenCV, Tone and Face API before the terminal scripts.
-3. [Variables.js](../Scripts/Variables.js) stores DOM references and initializes per-window state. [Modules.js](../Modules/Modules.js) defines the version and appends script elements for configuration, datasets, helpers and feature packages.
-4. [Commands.js](../Modules/Commands.js) defines `runCmd`. [Process.js](../Scripts/Process.js) installs keyboard handling and immediately calls `cmd()`, which runs `ver`, prints the welcome lines and resets the prompt.
-
-The loader appends external scripts without waiting for their load events. Their listing order does not guarantee execution order. In particular, `ver` needs `Version()` from [System.js](../Modules/System.js). If that script is still loading, the initial call can throw and skip the remaining welcome lines. Check the first console error and the request for System.js before debugging prompt styling.
-
-Two lifecycle paths in App.js call `createWindow()` at startup, one in `app.whenReady().then(...)` and one in `app.on('ready', ...)`. This can produce two independent terminals. There are also two activation handlers. One checks the window count and the other references `mainWindow`, which is undeclared in App.js.
+2. The page creates `#log`, `#prompt` and `#input`. Its classic scripts load TensorFlow.js, BodyPix, DeepLab, OpenCV, Tone, Face API and DOMPurify before the terminal scripts.
+3. [Variables.js](../Scripts/Variables.js) stores DOM references and initializes per-window state. [Modules.js](../Modules/Modules.js) loads configuration, datasets, helpers and feature packages in insertion order and exposes a promise for completion. The external API key file is optional.
+4. [Commands.js](../Modules/Commands.js) defines `runCmd`. [Process.js](../Scripts/Process.js) installs keyboard handling and waits for the module promise before calling `cmd()`, which runs `ver`, prints the welcome lines and resets the prompt.
 
 ## State and rendering
 

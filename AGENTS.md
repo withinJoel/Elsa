@@ -11,7 +11,7 @@ Keep shared instructions here. Agent-specific files should only load or point to
 
 ## Run and verify
 
-Use Node.js 24 from `.nvmrc`. Run `npm ci` for a clean install and `npm start` to launch Electron. Decline any update prompt while testing the checkout.
+Use Node.js 24 from `.nvmrc`. Run `npm ci` for a clean install and `npm start` to launch Electron. The start lifecycle installs the pinned Electron binary if it is missing. Decline any update prompt while testing the checkout.
 
 There is no npm test script. Run `node --check <file>` on changed JavaScript files. For terminal changes, try `ver`, then `echo:hello*2` and confirm two lines of output. Press Up to recall the command. Exercise the changed behavior and report any checks you could not run.
 

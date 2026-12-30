@@ -1,5 +1,6 @@
 async function getGeminiResponse(rawdata, flag) {
-    if (geminiapi !== '') {
+    const apiKey = typeof geminiapi === 'string' ? geminiapi : '';
+    if (apiKey !== '') {
         const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent'; // API key is sent via header instead of the URL to avoid it leaking through logs/browser history
         const userInput = rawdata.trim().replace(/^-read\b\s*/i, '');
         // Data to be sent to the API
@@ -16,7 +17,7 @@ async function getGeminiResponse(rawdata, flag) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'x-goog-api-key': geminiapi
+                'x-goog-api-key': apiKey
             },
             body: JSON.stringify(requestData)
         })

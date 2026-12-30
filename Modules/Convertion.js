@@ -184,14 +184,14 @@ function numberToWords(num) {
 }
 
 // Function to convert decimal to binary
-function decimalToBinary(data) {
-    const decimal = data.trim().replace(/^convert:decimaltobinary:\b\s*/i, '');
+function decimalToBinary(number) {
+    const decimal = parseInt(number.trim().replace(/^convert:decimaltobinary:\b\s*/i, ''), 10);
     if (isNaN(decimal)) {
-
         echo('Invalid decimal number');
         return;
     }
-    echo(Number(decimal).toString(2));
+
+    echo(decimal.toString(2));
 }
 
 // Function to convert decimal to octal
@@ -231,19 +231,6 @@ function binaryToDecimal(number) {
     }
 
     echo(decimal);
-}
-
-//Convert Decimal to binary
-function decimalToBinary(number) {
-    const decimal = parseInt(number.trim().replace(/^convert:decimaltobinary:\b\s*/i, ''), 10);
-    if (isNaN(decimal)) {
-
-        echo('Invalid decimal number');
-        return;
-    }
-
-    const binary = decimal.toString(2);
-    echo(binary);
 }
 
 //Convert Binary to Octal
