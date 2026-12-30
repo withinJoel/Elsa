@@ -43,13 +43,13 @@ If the banner fails but manual `ver` works later, see [startup order](Architectu
 
 ## GitHub releases
 
-The release workflow runs from the repository root, regardless of where the repository sits in a local folder tree. It starts when a `v*` version tag is pushed. GitHub Actions builds Windows x64, Linux x64 and universal macOS packages on their native runners, then publishes one release after the platform jobs finish.
+The release workflow runs from the repository root, regardless of where the repository sits in a local folder tree. Start it by pushing a matching `v*` version tag or by choosing **Actions → Build and publish release → Run workflow** on `main`. A manual run uses the version in `package.json` and creates its matching tag. GitHub Actions builds Windows x64, Linux x64 and universal macOS packages on their native runners, then publishes one release after the platform jobs finish.
 
 Prepare a release with the UTC date format `YYYY.MMDD.N`:
 
 1. For the first release on a date, the version starts at `.0`. This checkout is already set to `2026.1230.0`.
 2. For later releases, run `npm run version:next`. It picks today's UTC date, increments after the latest matching local version tag and updates [package.json](../package.json), [package-lock.json](../package-lock.json) and the renderer version in [Modules.js](../Modules/Modules.js).
-3. Commit the version change and any release changes. Tag that commit as `v` plus the version, such as `v2026.1230.0`, then push the tag.
+3. Commit and push the version change and any release changes. Then either run the workflow from `main` in GitHub Actions, or tag the commit as `v` plus the version (such as `v2026.1230.0`) and push the tag.
 
 The workflow rejects a tag if its version differs from the package, lockfile or renderer. It generates the release body from all commit subjects between the previous `v*` tag and the tagged commit. The app displays that release body in its update prompt.
 

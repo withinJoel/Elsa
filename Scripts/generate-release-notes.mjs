@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-const tag = process.env.GITHUB_REF_NAME;
+const tag = process.env.RELEASE_TAG || process.env.GITHUB_REF_NAME;
 const commit = process.env.GITHUB_SHA;
 if (!tag || !commit) {
   throw new Error('GITHUB_REF_NAME and GITHUB_SHA are required to generate release notes.');

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-const tag = process.env.GITHUB_REF_NAME;
+const tag = process.env.RELEASE_TAG || process.env.GITHUB_REF_NAME;
 if (!tag?.startsWith('v')) {
   throw new Error('Release tags must start with v, for example v2026.1230.0.');
 }

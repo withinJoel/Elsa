@@ -15,4 +15,4 @@ Use Node.js 24 from `.nvmrc`. Run `npm ci` for a clean install and `npm start` t
 
 There is no npm test script. Run `node --check <file>` on changed JavaScript files. For terminal changes, try `ver`, then `echo:hello*2` and confirm two lines of output. Press Up to recall the command. Exercise the changed behavior and report any checks you could not run.
 
-For local packaging, use `npm run package`; electron-builder writes output under the ignored `release/` directory. For GitHub releases, use the tag workflow in `.github/workflows/release.yml`. `npm run version:next` advances the UTC `YYYY.MMDD.N` version and synchronizes the package, lockfile and renderer version before tagging.
+For local packaging, use `npm run package`; electron-builder writes output under the ignored `release/` directory. For GitHub releases, push a matching version tag or run `.github/workflows/release.yml` from `main` in the Actions tab. `npm run version:next` advances the UTC `YYYY.MMDD.N` version and synchronizes the package, lockfile and renderer version before release.

@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,6 +18,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    outputs:
+      release_tag: ${{ steps.resolve-release.outputs.tag }}
     steps:
       - name: Check out full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -29,16 +32,64 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - name: Resolve release tag
+        id: resolve-release
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "Manual releases must be run from main." >&2
+              exit 1
+            fi
+            release_version="$(node -p "require('./package.json').version")"
+            release_tag="v${release_version}"
+          else
+            release_tag="$GITHUB_REF_NAME"
+          fi
+          echo "tag=$release_tag" >> "$GITHUB_OUTPUT"
+
       - name: Verify release version
+        env:
+          RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
         run: node Scripts/check-release-version.mjs
 
       - name: Generate release notes from commits
+        env:
+          RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
         run: node Scripts/generate-release-notes.mjs
+
+      - name: Create version tag for manual releases
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
+        run: |
+          existing_type="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq '.object.type' 2>/dev/null || true)"
+          if [[ -n "$existing_type" ]]; then
+            existing_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq '.object.sha')"
+            if [[ "$existing_type" != "commit" || "$existing_sha" != "$GITHUB_SHA" ]]; then
+              echo "Tag ${RELEASE_TAG} already points to a different commit." >&2
+              exit 1
+            fi
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f "ref=refs/tags/${RELEASE_TAG}" -f "sha=${GITHUB_SHA}" > /dev/null
+          fi
 
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
+        run: |
+          existing_draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.draft' 2>/dev/null || true)"
+          if [[ "$existing_draft" == "true" ]]; then
+            gh release edit "$RELEASE_TAG" --notes-file release-notes.md
+          elif [[ -n "$existing_draft" ]]; then
+            echo "Release ${RELEASE_TAG} already exists and is published." >&2
+            exit 1
+          else
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "$RELEASE_TAG" --notes-file release-notes.md
+          fi
 
   build:
     needs: prepare-release
@@ -83,7 +134,9 @@ jobs:
         run: npm run package -- ${{ matrix.build_args }} --publish always
 
   publish-release:
-    needs: build
+    needs:
+      - prepare-release
+      - build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -102,16 +155,18 @@ jobs:
       - name: Restore exact commit list in release description
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare-release.outputs.release_tag }}
         run: |
           node Scripts/generate-release-notes.mjs
-          gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
+          gh release edit "$RELEASE_TAG" --notes-file release-notes.md
 
       - name: Publish the completed release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare-release.outputs.release_tag }}
         run: |
-          release_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${GITHUB_REF_NAME}" --jq '.id')"
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          release_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.id')"
+          if [[ "$RELEASE_TAG" == *-* ]]; then
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" \
               -F draft=false -F prerelease=true -f make_latest=false > /dev/null
           else
