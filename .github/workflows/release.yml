@@ -58,22 +58,15 @@ jobs:
           RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
         run: node Scripts/generate-release-notes.mjs
 
-      - name: Create version tag for manual releases
+      - name: Check manual tag target
         if: github.event_name == 'workflow_dispatch'
         env:
-          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
         run: |
-          existing_type="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq '.object.type' 2>/dev/null || true)"
-          if [[ -n "$existing_type" ]]; then
-            existing_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${RELEASE_TAG}" --jq '.object.sha')"
-            if [[ "$existing_type" != "commit" || "$existing_sha" != "$GITHUB_SHA" ]]; then
-              echo "Tag ${RELEASE_TAG} already points to a different commit." >&2
-              exit 1
-            fi
-          else
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" \
-              -f "ref=refs/tags/${RELEASE_TAG}" -f "sha=${GITHUB_SHA}" > /dev/null
+          existing_commit="$(git rev-parse --verify "refs/tags/${RELEASE_TAG}^{commit}" 2>/dev/null || true)"
+          if [[ -n "$existing_commit" && "$existing_commit" != "$GITHUB_SHA" ]]; then
+            echo "Tag ${RELEASE_TAG} already points to a different commit." >&2
+            exit 1
           fi
 
       - name: Create draft release
@@ -81,14 +74,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
         run: |
-          existing_draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.draft' 2>/dev/null || true)"
-          if [[ "$existing_draft" == "true" ]]; then
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            existing_draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.draft')"
+            if [[ "$existing_draft" != "true" ]]; then
+              echo "Release ${RELEASE_TAG} already exists and is published." >&2
+              exit 1
+            fi
             gh release edit "$RELEASE_TAG" --notes-file release-notes.md
-          elif [[ -n "$existing_draft" ]]; then
-            echo "Release ${RELEASE_TAG} already exists and is published." >&2
-            exit 1
           else
-            gh release create "$RELEASE_TAG" --verify-tag --draft --title "$RELEASE_TAG" --notes-file release-notes.md
+            gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --title "$RELEASE_TAG" --notes-file release-notes.md
           fi
 
   build:
