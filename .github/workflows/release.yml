@@ -74,13 +74,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
         run: |
-          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
-            existing_draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.draft')"
-            if [[ "$existing_draft" != "true" ]]; then
-              echo "Release ${RELEASE_TAG} already exists and is published." >&2
-              exit 1
-            fi
+          releases_json="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
+          existing_status="$(printf '%s' "$releases_json" | jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag) | if .draft then "draft" else "published" end')"
+          if [[ "$existing_status" == "draft" ]]; then
             gh release edit "$RELEASE_TAG" --notes-file release-notes.md
+          elif [[ "$existing_status" == "published" ]]; then
+            echo "Release ${RELEASE_TAG} already exists and is published." >&2
+            exit 1
           else
             gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --draft --title "$RELEASE_TAG" --notes-file release-notes.md
           fi
@@ -90,7 +90,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.resolve-release.outputs.tag }}
         run: |
-          asset_names="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+          releases_json="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
+          asset_names="$(printf '%s' "$releases_json" | jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag) | .assets[].name')"
           while IFS= read -r asset_name; do
             case "$asset_name" in
               Elsa.exe|Elsa.exe.blockmap|Elsa-linux-x64.AppImage|Elsa-linux-x64.AppImage.blockmap|Elsa-mac-universal.dmg|Elsa-mac-universal.dmg.blockmap|Elsa-mac-universal.zip|Elsa-mac-universal.zip.blockmap|latest.yml|latest-linux.yml|latest-mac.yml)
