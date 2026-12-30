@@ -12,7 +12,7 @@ npm ci
 npm start
 ```
 
-`npm ci` replaces the installed dependency tree using the lockfile. The start script runs `electron .`. Startup contacts GitHub for updates. Choose **No** if prompted during development to keep testing the checkout. See [update behavior](Electron.md#updates) for what accepting does.
+`npm ci` replaces the installed dependency tree using the lockfile. The start script runs `electron .`. Automatic update checks run only in packaged builds. See [update behavior](Electron.md#updates) for the installed app flow.
 
 ## Resolve files from the document
 
@@ -41,9 +41,18 @@ There is no npm test script. After the renderer finishes loading, check these pa
 
 If the banner fails but manual `ver` works later, see [startup order](Architecture.md#startup-order). For dependency advisories the project exposes `npm run audit`.
 
-## Windows release handoffs
+## GitHub releases
 
-1. Compare the version in [package.json](../package.json), the root lockfile entry, [Modules.js](../Modules/Modules.js) and `AppVersion` in [Elsa.iss](../dist/Elsa.iss). Each has its own stored value.
-2. `npm run package` calls `electron-packager` for Windows x64 with `--out=dist --overwrite`. The manifest does not declare that CLI. Check that it is available before running the script. The dependency named `package` does not supply it.
-3. Inspect the output directory before compiling the Inno Setup script. Its file rule copies only `dist/Elsa/*` recursively and expects `Elsa.exe` at the root of that tree. Stage the packaged application there if its folder name differs. Sibling directories such as `dist/Bin` are outside that rule. Verify the document-relative URLs again in the staged build.
-4. Inno Setup produces `dist/Output/Setup.exe`. The updater requests an asset named `Elsa.exe` under a tag like `v3.0.0`. Check the published filename and verify that the asset works on a clean installation. The npm script does not compile the installer or publish a release.
+The release workflow runs from the repository root, regardless of where the repository sits in a local folder tree. It starts when a `v*` version tag is pushed. GitHub Actions builds Windows x64, Linux x64 and universal macOS packages on their native runners, then publishes one release after the platform jobs finish.
+
+Prepare a release with the UTC date format `YYYY.MMDD.N`:
+
+1. For the first release on a date, the version starts at `.0`. This checkout is already set to `2026.1230.0`.
+2. For later releases, run `npm run version:next`. It picks today's UTC date, increments after the latest matching local version tag and updates [package.json](../package.json), [package-lock.json](../package-lock.json) and the renderer version in [Modules.js](../Modules/Modules.js).
+3. Commit the version change and any release changes. Tag that commit as `v` plus the version, such as `v2026.1230.0`, then push the tag.
+
+The workflow rejects a tag if its version differs from the package, lockfile or renderer. It generates the release body from all commit subjects between the previous `v*` tag and the tagged commit. The app displays that release body in its update prompt.
+
+The Windows NSIS installer is published as `Elsa.exe`; this is both the current updater's installer and the asset name older Windows versions already request. Linux publishes `Elsa-linux-x64.AppImage`. macOS publishes `Elsa-mac-universal.dmg` and `Elsa-mac-universal.zip`. Releases are drafted first so electron-builder can attach each platform's updater metadata and assets, then published when all platform builds succeed.
+
+Automatic macOS updates require Apple code signing and notarization. Without those repository secrets, the macOS packages still build and publish, but users must install them manually.

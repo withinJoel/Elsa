@@ -121,26 +121,24 @@ function Version() {
     echo("Elsa [Version " + currentVersion + ']');
 }
 
-//Update 
-function getUpdate() {
-    const networkstatus = navigator.onLine ? "online" : "offline";
-    if (networkstatus === "offline") {
-        echo("Please connect to the internet to check for updates.")
-    } else if (networkstatus === "online") {
-        echo("Checking for updates");
-        if (currentVersion === latestVersion) {
-            echo("You are in the latest version.")
-        } else if (currentVersion < latestVersion) {
-            echo("Downloading the latest version.")
-            url = `https://github.com/withinJoel/Elsa/releases/download/v${latestVersion}/Elsa.exe`;
-            window.open(url, '_blank');
-        } else if (currentVersion > latestVersion) {
-            echo('You are in the latest developer version.')
-        }
-    } else {
-
-        echo("Error fetching updates.")
+// Update
+async function getUpdate() {
+    if (!navigator.onLine) {
+        echo("Please connect to the internet to check for updates.");
+        return;
     }
+
+    if (window.electronAPI?.checkappupdates) {
+        try {
+            echo(await window.electronAPI.checkappupdates());
+        } catch (error) {
+            echo(`Error checking for updates: ${error?.message || error}`);
+        }
+        return;
+    }
+
+    echo("Opening the latest Elsa release.");
+    window.open("https://github.com/withinJoel/Elsa/releases/latest", "_blank");
 }
 
 //Config

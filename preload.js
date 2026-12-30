@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   opensetting: () => ipcRenderer.invoke('open-settings'),
   opencalculator: () => ipcRenderer.invoke('open-calculator'),
   checksystemupdate: () => ipcRenderer.invoke('check-system-update'),
+  checkappupdates: () => ipcRenderer.invoke('check-app-updates'),
   installedapplications: () => ipcRenderer.invoke('get-installed-programs'),
   screenkeyboard: () => ipcRenderer.invoke('open-screen-keyboard'),
   systemmute: () => ipcRenderer.invoke('mute-audio'),

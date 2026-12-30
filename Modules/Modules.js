@@ -1,5 +1,5 @@
 ////Version
-const currentVersion = '3.0.0';
+const currentVersion = '2026.1230.0';
 
 ////Load Script
 function loadScript(url) {

@@ -1,4 +1,5 @@
 node_modules/
+release/
 dist/Output
 dist/Elsa
 Convertion.txt

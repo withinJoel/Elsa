@@ -19,6 +19,7 @@ A browser loading the HTML directly has no Electron preload. The CPU handler ass
 | --- | --- | --- |
 | `getCPUInfo()` | `get-cpu-info` | Returns processor records including model, speed and timings. |
 | `getDiskInfo()` | `get-disk-info` | Resolves to raw command output. Rejects for an unsupported platform or execution failure. |
+| `checkappupdates()` | `check-app-updates` | Starts the packaged app's electron-updater check. |
 | `openclock()` | `open-clock` | Runs a platform-specific clock command. See `openClock()` in [OS.js](../Modules/OS.js). |
 | `opensetting()` | `open-settings` | Requests the OS settings application. |
 | `systemscreenshot()` | `take-screenshot` | Requests a desktop capture. |
@@ -33,10 +34,10 @@ Test a read-only method first. Check for an absent bridge before invoking it and
 
 ## Updates
 
-The startup check and the terminal command take separate paths.
+Packaged builds use `electron-updater` from App.js. Startup and the terminal's `update` command use the same updater check. The GitHub publisher configuration in `package.json` supplies the repository and release metadata. Windows uses an NSIS installer, macOS uses universal DMG and ZIP packages, and Linux uses an x64 AppImage. The release workflow publishes each platform's updater metadata beside its installer assets.
 
-- **Startup** runs `checkForUpdates()` in App.js. It checks GitHub API quota, reads the local package version and compares it for equality with the latest release tag after removing `v`. Any difference can trigger a prompt, including a local version ahead of the release.
-- **Accepting the prompt** streams the release asset to `Elsa.exe` in the downloads directory. After the completion dialog, the code calls `exec(filePath)`. Its success callback calls `app.quit()` and attempts another launch. The code does not verify the downloaded artifact before execution.
-- **Terminal** dispatches `update` to `getUpdate()` in System.js. It checks `navigator.onLine` and compares `currentVersion` with a renderer variable named `latestVersion`. The local variable inside App.js is inaccessible here. If no renderer script defines that name, the online path throws. When the comparison indicates an update, it opens the download URL in a new window.
+When a release is available, Elsa shows the full GitHub release description before downloading. The release workflow fills that description with each commit subject since the preceding version tag. After download, Elsa offers to restart immediately or install the update the next time the app exits.
 
-See [Windows release handoffs](Development.md#windows-release-handoffs) for the expected asset name and installer layout.
+The Windows installer is named `Elsa.exe`, which keeps the download URL expected by existing Windows versions while also serving as the NSIS update package for current builds. The NSIS installer uses the previous Windows install directory so the first new release can replace the existing app files.
+
+electron-updater requires signed macOS applications for automatic macOS updates. The GitHub workflow can build the universal packages without signing credentials, but macOS automatic updates need Apple signing and notarization credentials configured in the repository.

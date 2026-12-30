@@ -4,11 +4,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import contextMenu from 'electron-context-menu';
 import os from 'os'; // For OS details
-import axios from 'axios'; // For HTTP requests
-import fs from 'fs';
 import { dialog } from 'electron';
 import { ipcMain } from 'electron';
 import { exec } from 'child_process'; // To execute commands
+import { autoUpdater } from 'electron-updater';
 
 // Handle __dirname and __filename in ESM
 const __filename = fileURLToPath(import.meta.url);
@@ -96,6 +95,7 @@ function createWindow() {
 // Electron app lifecycle events
 app.whenReady().then(() => {
   createWindow();
+  checkForUpdates();
 
   app.on('activate', () => {
     // On macOS, recreate a window when the dock icon is clicked and there are no other windows open.
@@ -112,113 +112,93 @@ app.on('window-all-closed', () => {
 
 ///////////////////////////////Update
 let isCheckingForUpdates = false;
+let isUpdatePromptOpen = false;
+let pendingReleaseNotes = '';
 
-function getCurrentVersion() {
-  const packageJsonPath = path.join(__dirname, 'package.json');
-  const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
-  return packageJson.version;
-}
-
-function checkRateLimit() {
-  return axios.get('https://api.github.com/rate_limit')
-    .then(response => {
-      const remaining = response.data.rate.remaining;
-      const resetTime = new Date(response.data.rate.reset * 1000);
-      if (remaining <= 0) {
-        console.warn(`Rate limit exceeded. Try again after ${resetTime}`);
-        dialog.showMessageBox({
-          type: 'warning',
-          buttons: ['OK'],
-          title: 'Rate Limit Exceeded',
-          message: `Rate limit exceeded. Please try again after ${resetTime.toLocaleTimeString()}.`,
-        });
-        return false;
-      }
-      return true;
-    })
-    .catch(error => {
-      console.error(`Error checking rate limit: ${error}`);
-      return false;
-    });
-}
-
-async function checkForUpdates() {
-  if (isCheckingForUpdates) return; // Prevent multiple checks at the same time
-  isCheckingForUpdates = true;
-
-  const rateLimitOk = await checkRateLimit();
-  if (!rateLimitOk) {
-    isCheckingForUpdates = false;
-    return;
+function formatReleaseNotes(releaseNotes) {
+  if (typeof releaseNotes === 'string' && releaseNotes.trim()) {
+    return releaseNotes.trim();
   }
 
-  const currentVersion = getCurrentVersion();
+  if (Array.isArray(releaseNotes)) {
+    const notes = releaseNotes
+      .map((entry) => typeof entry === 'string' ? entry : entry?.note)
+      .filter((note) => typeof note === 'string' && note.trim());
+    if (notes.length > 0) return notes.join('\n\n');
+  }
 
-  axios.get('https://api.github.com/repos/withinJoel/Elsa/releases/latest')
-    .then(response => {
-      const latestVersion = response.data.tag_name.replace('v', ''); // assuming version is prefixed with 'v'
-
-      if (currentVersion === latestVersion) {
-        console.log('No updates available.');
-        isCheckingForUpdates = false;
-        return;
-      }
-
-      const url = `https://github.com/withinJoel/Elsa/releases/download/v${latestVersion}/Elsa.exe`;
-      dialog.showMessageBox({
-        type: 'info',
-        buttons: ['Yes', 'No'],
-        title: 'Update Available',
-        message: `A new update (v${latestVersion}) is available. Do you want to download it?`,
-      }).then(result => {
-        if (result.response === 0) { // 'Yes' button
-          downloadUpdate(url);
-        }
-        isCheckingForUpdates = false; // Ensure to reset the flag after handling the dialog
-      });
-    })
-    .catch(error => {
-      console.error(`Error checking for updates: ${error}`);
-      isCheckingForUpdates = false;
-    });
+  return 'No commit messages were included with this release.';
 }
 
-function downloadUpdate(url) {
-  const filePath = path.join(app.getPath('downloads'), 'Elsa.exe');
-  const writer = fs.createWriteStream(filePath);
+autoUpdater.autoDownload = false;
 
-  axios({
-    method: 'get',
-    url: url,
-    responseType: 'stream',
-  }).then(response => {
-    response.data.pipe(writer);
-    writer.on('finish', () => {
-      dialog.showMessageBox({
-        type: 'info',
-        buttons: ['OK'],
-        title: 'Download Complete',
-        message: 'The update has been downloaded. The application will now restart to apply the update.',
-      }).then(() => {
-        exec(filePath, (error) => {
-          if (error) {
-            console.error(`Error executing file: ${error}`);
-            return;
-          }
-          app.quit();  // Quit the application
-          exec(filePath);  // Start the new version
-        });
-      });
+async function checkForUpdates() {
+  if (!app.isPackaged || isCheckingForUpdates) return;
+  isCheckingForUpdates = true;
+
+  try {
+    await autoUpdater.checkForUpdates();
+  } catch (error) {
+    console.error(`Error checking for updates: ${error}`);
+  } finally {
+    isCheckingForUpdates = false;
+  }
+}
+
+autoUpdater.on('update-available', async (updateInfo) => {
+  if (isUpdatePromptOpen) return;
+  isUpdatePromptOpen = true;
+  pendingReleaseNotes = formatReleaseNotes(updateInfo.releaseNotes);
+
+  try {
+    const result = await dialog.showMessageBox({
+      type: 'info',
+      buttons: ['Update now', 'Later'],
+      defaultId: 0,
+      cancelId: 1,
+      title: 'Update Available',
+      message: `Elsa ${updateInfo.version} is available. Download and install it?`,
+      detail: pendingReleaseNotes,
     });
-    writer.on('error', err => {
-      console.error(`Error downloading update: ${err}`);
-    });
-  }).catch(error => {
+
+    if (result.response === 0) {
+      await autoUpdater.downloadUpdate();
+    }
+  } catch (error) {
     console.error(`Error downloading update: ${error}`);
-  });
-}
+  } finally {
+    isUpdatePromptOpen = false;
+  }
+});
 
-checkForUpdates();
+autoUpdater.on('update-downloaded', async () => {
+  const result = await dialog.showMessageBox({
+    type: 'info',
+    buttons: ['Restart now', 'Later'],
+    defaultId: 0,
+    cancelId: 1,
+    title: 'Update Ready',
+    message: 'The update is ready to install.',
+    detail: `${pendingReleaseNotes}\n\nChoose Restart now to apply it immediately.`,
+  });
+
+  if (result.response === 0) {
+    autoUpdater.quitAndInstall();
+  }
+});
+
+autoUpdater.on('error', (error) => {
+  console.error(`Automatic update error: ${error}`);
+});
+
+ipcMain.handle('check-app-updates', async () => {
+  if (!app.isPackaged) {
+    return 'Automatic updates are available in the installed app.';
+  }
+
+  await checkForUpdates();
+  return 'Update check complete.';
+});
 
 ///////////////////////////////Open Clock
 ipcMain.handle('open-clock', () => {
@@ -1030,11 +1010,6 @@ ipcMain.handle('get-disk-info', () => {
       resolve(stdout);
     });
   });
-});
-
-app.on('ready', () => {
-  createWindow();
-  checkForUpdates();
 });
 
 app.on('window-all-closed', function () {

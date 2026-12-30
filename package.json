@@ -1,6 +1,6 @@
 {
   "name": "Elsa",
-  "version": "3.0.0",
+  "version": "2026.1230.0",
   "description": "Elsa",
   "main": "App.js",
   "type": "module",
@@ -9,19 +9,95 @@
   },
   "scripts": {
     "start": "electron .",
-    "package": "electron-packager . Elsa --platform=win32 --arch=x64 --out=dist --overwrite --icon=Logo/Elsa.png",
+    "package": "electron-builder",
+    "version:next": "node Scripts/version-next.mjs",
     "audit": "npm audit"
   },
   "author": "Joel Jolly",
   "license": "ISC",
   "devDependencies": {
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "26.18.1"
   },
   "dependencies": {
     "axios": "^1.23.0",
     "dompurify": "^3.5.2",
     "electron-context-menu": "^5.1.0",
     "electron-dl": "^5.0.0",
+    "electron-updater": "6.8.12",
     "package": "^1.0.1"
+  },
+  "build": {
+    "appId": "com.withinjoel.elsa",
+    "productName": "Elsa",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "!dist/**",
+      "!release/**",
+      "!**/.git/**",
+      "!**/.github/**"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "withinJoel",
+        "repo": "Elsa",
+        "releaseType": "draft"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Elsa.exe",
+      "icon": "Logo/Elsa.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Elsa",
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "Elsa-mac-universal.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Elsa-linux-x64.${ext}",
+      "category": "Utility"
+    }
   }
 }
