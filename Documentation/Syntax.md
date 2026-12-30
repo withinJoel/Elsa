@@ -64,6 +64,9 @@
 * `config` - To get the configuration information.
 * `credits` - To see the credits.
 * `help` - To get a list of all the supported commands.
+* `history` - To display commands entered during this app session.
+* `history:search:<text>` - To filter the session history. Example: `history:search:update`
+* `history:clear` - To clear the session history.
 * `reportbug` - To report a bug in the application.
 * `whatis` - To tell you what that command does. example: `whatis: echo`
 
@@ -375,7 +378,6 @@
 * `httpstatuscode:` - To get the info about the HTTPS status code. example: `httpstatuscode:500`
 * `find:countrybydialingcode:` - To find the country based on the country's dialing code. example: `find:countrybydialingcode:+43`
 * `find:dialingcodebycountry:` - To find the dialing code of the country by giving the country's name. example: `find:dialingcodebycountry:japan`
-* `history` - To display all previously executed commands.
 * `uuid` - To generate a UUID v4.
 * `ping:` - To ping a URL and get the response time. example: `ping:google.com` (Note: This feature requires internet)
 * `headers:` - To fetch and display HTTP response headers. example: `headers:https://google.com` (Note: This feature requires internet)

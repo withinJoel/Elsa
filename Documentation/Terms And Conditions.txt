@@ -1,6 +1,6 @@
 Software License Agreement for Elsa
 
-This Software License Agreement ("Agreement") is entered into by and between Joel Jessie Jolly ("Developer") and the user ("User") of the software Elsa ("Software").
+This Software License Agreement ("Agreement") is entered into by and between Joel Jolly ("Developer") and the user ("User") of the software Elsa ("Software").
 
 1. Grant of License
 Developer hereby grants User a non-exclusive, non-transferable license to use the Software free of charge, subject to the terms and conditions of this Agreement.
@@ -31,4 +31,4 @@ This Agreement constitutes the entire agreement between Developer and User regar
 
 User acknowledges that User has read, understood, and agrees to be bound by the terms and conditions of this Agreement. If User does not agree with any part of this Agreement, User must not use the Software.
 
-Made with 💖 by Joel Jessie Jolly
+Made with 💖 by Joel Jolly

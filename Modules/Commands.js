@@ -28,7 +28,7 @@ function runCmd(command, inMemory, fromInput) {
                 Version();
             } else if (commandName === "elsa") {
                 Version();
-                echo("Developed by Joel Jessie Jolly.");
+                echo("Developed by Joel Jolly.");
                 echo("Development period: May 12th, 2024 - Present");
                 echo("For further information, please visit https://elsafoundation.pages.dev/");
             } else if (commandName === "easteregg") {
@@ -767,6 +767,15 @@ function runCmd(command, inMemory, fromInput) {
                 getIPAddress();
             } else if (commandName === "dns") {
                 getDNSInfo();
+            } else if (commandName === "history:clear") {
+                clearCommandHistory();
+            } else if (commandName.startsWith("history:search:")) {
+                const searchTerm = commandName.slice("history:search:".length).trim();
+                if (searchTerm) {
+                    getCommandHistory(searchTerm);
+                } else {
+                    echo("Usage: history:search:<text>");
+                }
             } else if (commandName === "history") {
                 getCommandHistory();
             } else if (commandName === "uuid") {

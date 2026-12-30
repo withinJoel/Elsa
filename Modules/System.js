@@ -17,6 +17,7 @@ const commandDictionary = {
     config: "To get the configuration information.",
     credits: "To see the credits.",
     help: "To get a list of all the supported commands.",
+    history: "To list this session's commands. Use history:search:<text> to filter or history:clear to clear the session history.",
     reportbug: "To report a bug in the application.",
     whatis: "To tell you what that command does. example: `whatis: echo`",
     os: "To get the operating system details.",
@@ -419,7 +420,7 @@ function echoFunction(input) {
 
 //Credits
 function credits() {
-    echo('Elsa is created by Joel Jessie Jolly.');
+    echo('Elsa is created by Joel Jolly.');
 }
 
 //Reload or Refresh the page

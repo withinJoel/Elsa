@@ -14,6 +14,16 @@ The form in [index.html](../index.html) calls `runCmd(input.value, true, true)`.
 
 The startup call `runCmd("ver")` omits both flags. It produces output without adding a history entry or echoing the submitted line.
 
+## Command history
+
+`history` lists the commands saved in the current session. `history:search:<text>` filters them without changing the original entry numbers, and `history:clear` empties the session list and resets Up-arrow recall. History stays in memory and is discarded when Elsa closes.
+
+```text
+history
+history:search:update
+history:clear
+```
+
 In normal mode, the first matching branch wins. Exact comparisons, `startsWith` and `includes` coexist. An earlier substring test can intercept a later command through its payload. A case-insensitive replacement inside a branch cannot make the preceding match case-insensitive. An unmatched line reaches `errorhandling()` in [System.js](../Modules/System.js).
 
 For example, `echo:hello*2` enters the prefix branch. It strips the prefix and trims the payload. `echoFunction` matches the repetition count and `outputRepeat` calls [echo](../Scripts/Process.js) twice. Direct calls to `echo` have special cases. The values `on` and `off` change echo state, and blank input reports the state. Prefix arbitrary output with a label if these values must display literally.

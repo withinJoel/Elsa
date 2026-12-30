@@ -497,19 +497,36 @@ function getConnectionSpeed() {
     echo(downlinkSpeed);
 }
 
-// Command History - Shows all previously executed commands
-function getCommandHistory() {
-    if (memory.length === 0) {
-        echo("No command history available.");
+// Command History - Shows or searches commands from the current app session
+function getCommandHistory(searchTerm = "") {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+    const matches = memory
+        .map((command, index) => ({ command, index }))
+        .filter(({ command }) => !normalizedSearch || command.toLowerCase().includes(normalizedSearch));
+
+    if (matches.length === 0) {
+        echo(normalizedSearch
+            ? `No commands match "${searchTerm.trim()}".`
+            : "No command history available.");
         return;
     }
-    echo("Command History:");
+
+    echo(normalizedSearch
+        ? `Command History matching "${searchTerm.trim()}":`
+        : "Command History:");
     echo("----------------");
-    memory.forEach((cmd, index) => {
-        echo(`${index + 1}. ${cmd}`);
+    matches.forEach(({ command, index }) => {
+        echo(`${index + 1}. ${command}`);
     });
     echo("----------------");
-    echo(`Total commands: ${memory.length}`);
+    echo(`Showing ${matches.length} of ${memory.length} commands.`);
+}
+
+function clearCommandHistory() {
+    memory.length = 0;
+    memoryPos = 0;
+    navigatingInMemory = false;
+    echo("Command history cleared for this session.");
 }
 
 // Generate UUID v4

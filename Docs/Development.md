@@ -47,9 +47,9 @@ The release workflow runs from the repository root, regardless of where the repo
 
 Prepare a release with the UTC date format `YYYY.MMDD.N`:
 
-1. For the first release on a date, the version starts at `.0`. This checkout is now set to `2026.1230.1` because the `.0` build had to be replaced with a startup fix.
+1. For the first release on a date, the version starts at `.0`. This checkout is now set to `2026.1230.2`; `.1` is the startup fix release and `.2` adds session history search and clear.
 2. For later releases, run `npm run version:next`. It picks today's UTC date, increments after the latest matching local version tag and updates [package.json](../package.json), [package-lock.json](../package-lock.json) and the renderer version in [Modules.js](../Modules/Modules.js).
-3. Commit and push the version change and any release changes. Then either run the workflow from `main` in GitHub Actions, or tag the commit as `v` plus the version (such as `v2026.1230.1`) and push the tag.
+3. Commit and push the version change and any release changes. Then either run the workflow from `main` in GitHub Actions, or tag the commit as `v` plus the version (such as `v2026.1230.2`) and push the tag.
 
 The workflow rejects a tag if its version differs from the package, lockfile or renderer. It generates the release body from all commit subjects between the previous `v*` tag and the tagged commit. The app displays that release body in its update prompt.
 
