@@ -45,11 +45,9 @@ If the banner fails but manual `ver` works later, see [startup order](Architectu
 
 The release workflow runs from the repository root, regardless of where the repository sits in a local folder tree. Start it by pushing a matching `v*` version tag or by choosing **Actions → Build and publish release → Run workflow** on `main`. A manual run uses the version in `package.json` and creates its matching tag. GitHub Actions builds Windows x64, Linux x64 and universal macOS packages on their native runners, then publishes one release after the platform jobs finish.
 
-Prepare a release with the UTC date format `YYYY.MMDD.N`:
+Prepare a release with the UTC date format `YYYY.MMDD.N`. For the first release on a date, the version starts at `.0`. The release workflow validates the package, lockfile and renderer versions before building. After the release publishes successfully, it runs `npm run version:next` and pushes a commit that advances [package.json](../package.json), [package-lock.json](../package-lock.json) and the renderer version in [Modules.js](../Modules/Modules.js). The next release is then ready from `main` without a manual version edit.
 
-1. For the first release on a date, the version starts at `.0`. This checkout is now set to `2026.1230.2`; `.1` is the startup fix release and `.2` adds session history search and clear.
-2. For later releases, run `npm run version:next`. It picks today's UTC date, increments after the latest matching local version tag and updates [package.json](../package.json), [package-lock.json](../package-lock.json) and the renderer version in [Modules.js](../Modules/Modules.js).
-3. Commit and push the version change and any release changes. Then either run the workflow from `main` in GitHub Actions, or tag the commit as `v` plus the version (such as `v2026.1230.2`) and push the tag.
+If the automatic bump cannot push to `main`, check that the repository allows the Actions token to push to the branch, then rerun the failed bump job. `npm run version:next` can also prepare the next version locally.
 
 The workflow rejects a tag if its version differs from the package, lockfile or renderer. It generates the release body from all commit subjects between the previous `v*` tag and the tagged commit. The app displays that release body in its update prompt.
 
