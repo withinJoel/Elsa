@@ -106,13 +106,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: windows-2025
+          - runner: windows-latest
             platform: windows
             build_args: --win nsis --x64
-          - runner: ubuntu-24.04
+          - runner: ubuntu-latest
             platform: linux
             build_args: --linux AppImage --x64
-          - runner: macos-15
+          - runner: macos-latest
             platform: macos
             build_args: --mac dmg zip --universal
     runs-on: ${{ matrix.runner }}
