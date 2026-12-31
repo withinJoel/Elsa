@@ -23,20 +23,41 @@ body {
   padding: 10px;
 }
 
-#prompt {
-    display: inline-block; /* Display prompt inline with input */
-    padding: 5px 10px;
-    margin-right: -20px; /* Add margin between prompt and input */
-  }
+form {
+  margin: 0;
+  width: 100%;
+}
 
-  #input { 
-    background: transparent;
-    border: 0;
-    width: 1200px;
-    color: white;
-    font: inherit;
-    outline: none;
-  }  
+form > div {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+#prompt {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 60%;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  box-sizing: border-box;
+  padding: 5px 10px 5px 0;
+  background: transparent;
+  border: 0;
+  color: white;
+  font: inherit;
+  outline: none;
+}
    
 
 #input:focus {
