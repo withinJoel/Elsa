@@ -831,8 +831,8 @@ function runCmd(command, inMemory, fromInput) {
                 executeElsaGitCommand('branch');
             } else if (commandName.startsWith("git:commit:")) {
                 executeElsaGitCommand('commit', commandName.slice("git:commit:".length));
-            } else if (commandName.startsWith("git:push:origin:")) {
-                executeElsaGitCommand('push', commandName.slice("git:push:origin:".length));
+            } else if (commandName === "git:push:origin") {
+                executeElsaGitCommand('push');
             } else if (commandName === "uuid") {
                 generateUUID();
             } else if (commandName.includes("ping:")) {

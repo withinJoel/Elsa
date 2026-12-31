@@ -74,7 +74,7 @@
 * `git:diff` or `git diff` - Show unstaged changes.
 * `git:branch` - Show the current branch name.
 * `git:commit:<message>` - Commit staged changes with a message. Example: `git:commit:Fix startup issue`
-* `git:push:origin:<branch-name>` - Push the named branch to `origin`. Example: `git:push:origin:main`
+* `git:push:origin` - Push the current branch to `origin`. Elsa determines the branch name for you.
 * `reportbug` - To report a bug in the application.
 * `whatis` - To tell you what that command does. example: `whatis: echo`
 

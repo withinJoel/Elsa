@@ -30,7 +30,7 @@ For disk reporting, App.js uses `wmic logicaldisk` on Windows and `df -h /` on m
 
 The window enables sandboxing and context isolation and disables renderer Node integration. Keep native work in App.js. Add one narrowly scoped handler, expose a matching method in preload.js and call it from the renderer. Validate the sender and any arguments in the main process. Keep shell commands fixed and avoid exposing a general command runner. Page scripts have access to the exposed methods, including power controls.
 
-Git commands use a separate narrow bridge. The user chooses a repository folder with `git:repo`; App.js verifies it with `git rev-parse` and runs a fixed Git argument list with `execFile` from that repository root. Do not route user input through a shell. `git:commit:<message>` commits staged changes only, and `git:push:origin:<branch>` pushes only the named branch to `origin`.
+Git commands use a separate narrow bridge. The user chooses a repository folder with `git:repo`; App.js verifies it with `git rev-parse` and runs a fixed Git argument list with `execFile` from that repository root. Do not route user input through a shell. `git:commit:<message>` commits staged changes only, and `git:push:origin` determines the current branch and pushes only that branch to `origin`.
 
 Test a read-only method first. Check for an absent bridge before invoking it and catch rejected promises. Format the error into a single string because `echo(text)` ignores extra arguments. Avoid testing shutdown, restart or sign-out as general connectivity checks.
 

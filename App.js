@@ -297,10 +297,8 @@ ipcMain.handle('git-run-command', async (event, action, value = '') => {
       break;
     }
     case 'push': {
-      const branch = typeof value === 'string' ? value.trim() : '';
-      if (!branch || branch.startsWith('-') || branch.includes('\0')) {
-        throw new Error('Usage: git:push:origin:<branch-name>');
-      }
+      const branch = (await runGit(['branch', '--show-current'], cwd)).trim();
+      if (!branch) throw new Error('Cannot push while HEAD is detached; switch to a branch first.');
       await runGit(['check-ref-format', '--branch', branch], cwd);
       args = ['push', 'origin', branch];
       break;
