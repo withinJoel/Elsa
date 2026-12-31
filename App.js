@@ -6,13 +6,50 @@ import contextMenu from 'electron-context-menu';
 import os from 'os'; // For OS details
 import { dialog } from 'electron';
 import { ipcMain } from 'electron';
-import { exec } from 'child_process'; // To execute commands
+import { exec, execFile } from 'child_process'; // To execute fixed OS commands and Git arguments
+import { promisify } from 'node:util';
 import electronUpdater from 'electron-updater';
 
 // Handle __dirname and __filename in ESM
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const { autoUpdater } = electronUpdater;
+const execFileAsync = promisify(execFile);
+
+let selectedGitRepositoryPath = null;
+
+function assertTrustedGitSender(event) {
+  try {
+    if (event.senderFrame !== event.sender.mainFrame) throw new Error();
+    const senderPath = path.resolve(fileURLToPath(event.senderFrame.url));
+    const appPagePath = path.resolve(__dirname, 'index.html');
+    if (senderPath !== appPagePath) throw new Error();
+  } catch {
+    throw new Error('Git commands can only be used from the Elsa window.');
+  }
+}
+
+async function runGit(args, cwd) {
+  try {
+    const { stdout = '', stderr = '' } = await execFileAsync('git', args, {
+      cwd,
+      encoding: 'utf8',
+      windowsHide: true,
+      maxBuffer: 8 * 1024 * 1024,
+      timeout: 60_000,
+    });
+    return [stdout, stderr].filter(Boolean).join('\n').trimEnd();
+  } catch (error) {
+    const details = [error?.stdout, error?.stderr].filter(Boolean).join('\n').trim();
+    throw new Error(details || `Git could not run: ${error?.message || error}`);
+  }
+}
+
+function limitGitOutput(output) {
+  const maxCharacters = 20_000;
+  if (output.length <= maxCharacters) return output || 'Command completed with no output.';
+  return `${output.slice(0, maxCharacters)}\n\nOutput truncated. Run the command in a full terminal for the complete result.`;
+}
 
 // Initialize electron-context-menu with default settings
 contextMenu({
@@ -199,6 +236,81 @@ ipcMain.handle('check-app-updates', async () => {
 
   await checkForUpdates();
   return 'Update check complete.';
+});
+
+ipcMain.handle('git-select-repository', async (event) => {
+  assertTrustedGitSender(event);
+  const parentWindow = BrowserWindow.fromWebContents(event.sender);
+  const options = {
+    title: 'Choose a Git repository',
+    properties: ['openDirectory'],
+  };
+  const result = parentWindow
+    ? await dialog.showOpenDialog(parentWindow, options)
+    : await dialog.showOpenDialog(options);
+
+  if (result.canceled || !result.filePaths[0]) return 'Git repository selection canceled.';
+
+  const selectedPath = result.filePaths[0];
+  const repositoryRoot = await runGit(['rev-parse', '--show-toplevel'], selectedPath);
+  selectedGitRepositoryPath = repositoryRoot.trim();
+  return `Git repository selected: ${selectedGitRepositoryPath}`;
+});
+
+ipcMain.handle('git-clear-repository', (event) => {
+  assertTrustedGitSender(event);
+  selectedGitRepositoryPath = null;
+  return 'Git repository selection cleared.';
+});
+
+ipcMain.handle('git-run-command', async (event, action, value = '') => {
+  assertTrustedGitSender(event);
+
+  if (!['status', 'log', 'diff', 'branch', 'commit', 'push'].includes(action)) {
+    throw new Error('Unsupported Git command.');
+  }
+  if (!selectedGitRepositoryPath) {
+    throw new Error('Choose a repository first with git:repo.');
+  }
+
+  const cwd = selectedGitRepositoryPath;
+  let args;
+  switch (action) {
+    case 'status':
+      args = ['status', '--short', '--branch'];
+      break;
+    case 'log':
+      args = ['log', '-10', '--oneline', '--decorate'];
+      break;
+    case 'diff':
+      args = ['--no-pager', 'diff', '--no-ext-diff', '--color=never'];
+      break;
+    case 'branch':
+      args = ['branch', '--show-current'];
+      break;
+    case 'commit': {
+      const message = typeof value === 'string' ? value.trim() : '';
+      if (!message || message.length > 500 || message.includes('\0')) {
+        throw new Error('Usage: git:commit:<message> (message must be 1–500 characters).');
+      }
+      args = ['commit', '-m', message];
+      break;
+    }
+    case 'push': {
+      const branch = typeof value === 'string' ? value.trim() : '';
+      if (!branch || branch.startsWith('-') || branch.includes('\0')) {
+        throw new Error('Usage: git:push:origin:<branch-name>');
+      }
+      await runGit(['check-ref-format', '--branch', branch], cwd);
+      args = ['push', 'origin', branch];
+      break;
+    }
+  }
+
+  const output = await runGit(args, cwd);
+  if (action === 'branch' && !output) return 'HEAD is detached; there is no current branch name.';
+  if (action === 'diff' && !output) return 'No unstaged changes.';
+  return limitGitOutput(output);
 });
 
 ///////////////////////////////Open Clock

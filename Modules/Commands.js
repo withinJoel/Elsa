@@ -1,3 +1,42 @@
+async function chooseElsaGitRepository() {
+    if (!window.electronAPI?.selectGitRepository) {
+        echo('Git repository selection is only available in the Elsa desktop app.');
+        return;
+    }
+
+    try {
+        echo(await window.electronAPI.selectGitRepository());
+    } catch (error) {
+        echo(`Git error: ${error?.message || error}`);
+    }
+}
+
+async function clearElsaGitRepository() {
+    if (!window.electronAPI?.clearGitRepository) {
+        echo('Git repository selection is only available in the Elsa desktop app.');
+        return;
+    }
+
+    try {
+        echo(await window.electronAPI.clearGitRepository());
+    } catch (error) {
+        echo(`Git error: ${error?.message || error}`);
+    }
+}
+
+async function executeElsaGitCommand(action, value = '') {
+    if (!window.electronAPI?.runGitCommand) {
+        echo('Git commands are only available in the Elsa desktop app.');
+        return;
+    }
+
+    try {
+        echo(await window.electronAPI.runGitCommand(action, value));
+    } catch (error) {
+        echo(`Git error: ${error?.message || error}`);
+    }
+}
+
 function runCmd(command, inMemory, fromInput) {
     if (command != undefined) {
         if (fromInput) {
@@ -778,6 +817,22 @@ function runCmd(command, inMemory, fromInput) {
                 }
             } else if (commandName === "history") {
                 getCommandHistory();
+            } else if (commandName === "git:repo") {
+                chooseElsaGitRepository();
+            } else if (commandName === "git:repo:clear") {
+                clearElsaGitRepository();
+            } else if (commandName === "git:status") {
+                executeElsaGitCommand('status');
+            } else if (commandName === "git:log") {
+                executeElsaGitCommand('log');
+            } else if (commandName === "git:diff" || commandName === "git diff") {
+                executeElsaGitCommand('diff');
+            } else if (commandName === "git:branch") {
+                executeElsaGitCommand('branch');
+            } else if (commandName.startsWith("git:commit:")) {
+                executeElsaGitCommand('commit', commandName.slice("git:commit:".length));
+            } else if (commandName.startsWith("git:push:origin:")) {
+                executeElsaGitCommand('push', commandName.slice("git:push:origin:".length));
             } else if (commandName === "uuid") {
                 generateUUID();
             } else if (commandName.includes("ping:")) {

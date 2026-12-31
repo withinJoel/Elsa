@@ -67,6 +67,14 @@
 * `history` - To display commands entered during this app session.
 * `history:search:<text>` - To filter the session history. Example: `history:search:update`
 * `history:clear` - To clear the session history.
+* `git:repo` - Choose a Git repository for this Elsa session.
+* `git:repo:clear` - Forget the selected repository.
+* `git:status` - Show branch and working tree status.
+* `git:log` - Show the latest 10 commits.
+* `git:diff` or `git diff` - Show unstaged changes.
+* `git:branch` - Show the current branch name.
+* `git:commit:<message>` - Commit staged changes with a message. Example: `git:commit:Fix startup issue`
+* `git:push:origin:<branch-name>` - Push the named branch to `origin`. Example: `git:push:origin:main`
 * `reportbug` - To report a bug in the application.
 * `whatis` - To tell you what that command does. example: `whatis: echo`
 

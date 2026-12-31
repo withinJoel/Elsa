@@ -28,4 +28,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   opentaskmanager: () => ipcRenderer.invoke('open-taskmanager'),
   openfileexplorer: () => ipcRenderer.invoke('open-file-explorer'),
   getDiskInfo: () => ipcRenderer.invoke('get-disk-info'),
+  selectGitRepository: () => ipcRenderer.invoke('git-select-repository'),
+  clearGitRepository: () => ipcRenderer.invoke('git-clear-repository'),
+  runGitCommand: (action, value) => ipcRenderer.invoke('git-run-command', action, value),
 });
