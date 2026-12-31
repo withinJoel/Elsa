@@ -1,26 +1,31 @@
-async function chooseElsaGitRepository() {
-    if (!window.electronAPI?.selectGitRepository) {
-        echo('Git repository selection is only available in the Elsa desktop app.');
+async function changeElsaWorkingDirectory(requestedPath = '') {
+    if (!window.electronAPI?.changeWorkingDirectory) {
+        echo('Directory navigation is only available in the Elsa desktop app.');
         return;
     }
 
     try {
-        echo(await window.electronAPI.selectGitRepository());
+        workingDirectory = await window.electronAPI.changeWorkingDirectory(requestedPath);
+        resetPrompt();
     } catch (error) {
-        echo(`Git error: ${error?.message || error}`);
+        echo(`Directory error: ${error?.message || error}`);
     }
 }
 
-async function clearElsaGitRepository() {
-    if (!window.electronAPI?.clearGitRepository) {
-        echo('Git repository selection is only available in the Elsa desktop app.');
-        return;
-    }
-
+async function showElsaWorkingDirectory() {
     try {
-        echo(await window.electronAPI.clearGitRepository());
+        workingDirectory = await window.electronAPI.getWorkingDirectory();
+        echo(workingDirectory);
     } catch (error) {
-        echo(`Git error: ${error?.message || error}`);
+        echo(`Directory error: ${error?.message || error}`);
+    }
+}
+
+async function listElsaWorkingDirectory() {
+    try {
+        echo(await window.electronAPI.listWorkingDirectory());
+    } catch (error) {
+        echo(`Directory error: ${error?.message || error}`);
     }
 }
 
@@ -817,10 +822,18 @@ function runCmd(command, inMemory, fromInput) {
                 }
             } else if (commandName === "history") {
                 getCommandHistory();
-            } else if (commandName === "git:repo") {
-                chooseElsaGitRepository();
-            } else if (commandName === "git:repo:clear") {
-                clearElsaGitRepository();
+            } else if (/^cd(?:\s+|$)/i.test(commandName)) {
+                const match = commandName.match(/^cd(?:\s+([\s\S]*))?$/i);
+                let requestedPath = (match?.[1] || '').trim();
+                if ((requestedPath.startsWith('"') && requestedPath.endsWith('"')) ||
+                    (requestedPath.startsWith("'") && requestedPath.endsWith("'"))) {
+                    requestedPath = requestedPath.slice(1, -1);
+                }
+                changeElsaWorkingDirectory(requestedPath);
+            } else if (commandName === "pwd") {
+                showElsaWorkingDirectory();
+            } else if (commandName === "ls" || commandName === "dir") {
+                listElsaWorkingDirectory();
             } else if (commandName === "git:status") {
                 executeElsaGitCommand('status');
             } else if (commandName === "git:log") {

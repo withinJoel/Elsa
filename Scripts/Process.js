@@ -17,7 +17,7 @@ function echo(text) {
 }
 
 function resetPrompt() {
-    if (promptState == "default") prompt = pathToString() + "";
+    if (promptState == "default") prompt = pathToString() + ">";
     promptElement.innerText = prompt;
     document.body.style.setProperty("--prompt-offset", promptElement.clientWidth + "px");
 }
@@ -65,7 +65,14 @@ input.onkeydown = function (key) {
     }
 }
 
-function cmd() {
+async function cmd() {
+    if (window.electronAPI?.getWorkingDirectory) {
+        try {
+            workingDirectory = await window.electronAPI.getWorkingDirectory();
+        } catch (error) {
+            console.error('Could not read the current working directory:', error);
+        }
+    }
     runCmd("ver");
     echo('Made with 💖 by Joel Jolly.');
     echo('Type "help" for more information.');

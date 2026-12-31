@@ -1,7 +1,7 @@
 var input = document.getElementById("input"),
 	log = document.getElementById("log"),
 	promptElement = document.getElementById("prompt"),
-	path = ["$"],
+	workingDirectory = "",
 	vars = [],
 	memory = [],
 	memoryPos = 0,
@@ -13,11 +13,5 @@ var input = document.getElementById("input"),
 	prompt = pathToString() + ">";
 
 function pathToString() {
-	var string = "";
-	path.forEach((dir, i) => {
-		string += dir;
-		if (i + 1 < path.length) string += "";
-	});
-	if (path.length == 1) string += "";
-	return string;
+	return workingDirectory || "$";
 }

@@ -8,6 +8,7 @@ import { dialog } from 'electron';
 import { ipcMain } from 'electron';
 import { exec, execFile } from 'child_process'; // To execute fixed OS commands and Git arguments
 import { promisify } from 'node:util';
+import fs from 'node:fs/promises';
 import electronUpdater from 'electron-updater';
 
 // Handle __dirname and __filename in ESM
@@ -16,7 +17,8 @@ const __dirname = path.dirname(__filename);
 const { autoUpdater } = electronUpdater;
 const execFileAsync = promisify(execFile);
 
-let selectedGitRepositoryPath = null;
+let currentWorkingDirectory = os.homedir();
+let previousWorkingDirectory = null;
 
 function assertTrustedGitSender(event) {
   try {
@@ -45,7 +47,7 @@ async function runGit(args, cwd) {
   }
 }
 
-function limitGitOutput(output) {
+function limitCommandOutput(output) {
   const maxCharacters = 20_000;
   if (output.length <= maxCharacters) return output || 'Command completed with no output.';
   return `${output.slice(0, maxCharacters)}\n\nOutput truncated. Run the command in a full terminal for the complete result.`;
@@ -238,29 +240,51 @@ ipcMain.handle('check-app-updates', async () => {
   return 'Update check complete.';
 });
 
-ipcMain.handle('git-select-repository', async (event) => {
+ipcMain.handle('get-working-directory', (event) => {
   assertTrustedGitSender(event);
-  const parentWindow = BrowserWindow.fromWebContents(event.sender);
-  const options = {
-    title: 'Choose a Git repository',
-    properties: ['openDirectory'],
-  };
-  const result = parentWindow
-    ? await dialog.showOpenDialog(parentWindow, options)
-    : await dialog.showOpenDialog(options);
-
-  if (result.canceled || !result.filePaths[0]) return 'Git repository selection canceled.';
-
-  const selectedPath = result.filePaths[0];
-  const repositoryRoot = await runGit(['rev-parse', '--show-toplevel'], selectedPath);
-  selectedGitRepositoryPath = repositoryRoot.trim();
-  return `Git repository selected: ${selectedGitRepositoryPath}`;
+  return currentWorkingDirectory;
 });
 
-ipcMain.handle('git-clear-repository', (event) => {
+ipcMain.handle('change-working-directory', async (event, requestedPath = '') => {
   assertTrustedGitSender(event);
-  selectedGitRepositoryPath = null;
-  return 'Git repository selection cleared.';
+  if (typeof requestedPath !== 'string' || requestedPath.length > 4096 || requestedPath.includes('\0')) {
+    throw new Error('Invalid directory path.');
+  }
+
+  const target = requestedPath.trim();
+  let resolvedPath;
+  if (!target || target === '~') {
+    resolvedPath = os.homedir();
+  } else if (target === '-') {
+    if (!previousWorkingDirectory) throw new Error('There is no previous directory yet.');
+    resolvedPath = previousWorkingDirectory;
+  } else {
+    const expandedPath = target.replace(/^~(?=$|[\\/])/, os.homedir());
+    resolvedPath = path.resolve(currentWorkingDirectory, expandedPath);
+  }
+
+  let directoryInfo;
+  try {
+    directoryInfo = await fs.stat(resolvedPath);
+  } catch {
+    throw new Error(`Directory not found: ${resolvedPath}`);
+  }
+  if (!directoryInfo.isDirectory()) throw new Error(`Not a directory: ${resolvedPath}`);
+
+  const canonicalPath = await fs.realpath(resolvedPath);
+  if (canonicalPath !== currentWorkingDirectory) previousWorkingDirectory = currentWorkingDirectory;
+  currentWorkingDirectory = canonicalPath;
+  return currentWorkingDirectory;
+});
+
+ipcMain.handle('list-working-directory', async (event) => {
+  assertTrustedGitSender(event);
+  const entries = await fs.readdir(currentWorkingDirectory, { withFileTypes: true });
+  const listing = entries
+    .sort((first, second) => first.name.localeCompare(second.name, undefined, { sensitivity: 'base' }))
+    .map((entry) => `${entry.isDirectory() ? '[DIR] ' : '       '}${entry.name}`)
+    .join('\n');
+  return limitCommandOutput(listing || '(empty directory)');
 });
 
 ipcMain.handle('git-run-command', async (event, action, value = '') => {
@@ -269,11 +293,7 @@ ipcMain.handle('git-run-command', async (event, action, value = '') => {
   if (!['status', 'log', 'diff', 'branch', 'commit', 'push'].includes(action)) {
     throw new Error('Unsupported Git command.');
   }
-  if (!selectedGitRepositoryPath) {
-    throw new Error('Choose a repository first with git:repo.');
-  }
-
-  const cwd = selectedGitRepositoryPath;
+  const cwd = currentWorkingDirectory;
   let args;
   switch (action) {
     case 'status':
@@ -308,7 +328,7 @@ ipcMain.handle('git-run-command', async (event, action, value = '') => {
   const output = await runGit(args, cwd);
   if (action === 'branch' && !output) return 'HEAD is detached; there is no current branch name.';
   if (action === 'diff' && !output) return 'No unstaged changes.';
-  return limitGitOutput(output);
+  return limitCommandOutput(output);
 });
 
 ///////////////////////////////Open Clock
