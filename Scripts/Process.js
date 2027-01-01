@@ -1,3 +1,9 @@
+function echoLiteral(text) {
+    const div = document.createElement("div");
+    div.innerText = text || "\n";
+    log.appendChild(div);
+}
+
 function echo(text) {
     if (text && removeIndent(text)) {
         switch (removeIndent(text)) {
@@ -7,9 +13,7 @@ function echo(text) {
                 echo();
                 break;
             default:
-                var div = document.createElement("div");
-                div.innerText = text || "\n";
-                log.appendChild(div);
+                echoLiteral(text);
         }
     } else {
         echo(`ECHO command is ${echoState}.`);

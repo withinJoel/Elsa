@@ -68,6 +68,12 @@ function runCmd(command, inMemory, fromInput) {
             } else if (commandName.startsWith("echo:")) {
                 const data = commandName.replace(/^echo:\s*/, ''); // Removes only the space after "echo:"
                 echoFunction(data.trim()); // Trims any leading or trailing spaces after removing the echo command
+            } else if (commandName === 'type' || commandName.startsWith('type:')) {
+                echo(getElsaValueType(commandName.slice('type:'.length)));
+            } else if (commandName === 'unique' || commandName.startsWith('unique:')) {
+                echoLiteral(getElsaUniqueItems(commandName.slice('unique:'.length)));
+            } else if (commandName === 'range' || commandName.startsWith('range:')) {
+                echo(getElsaRange(commandName.slice('range:'.length)));
             } else if ((commandName === "ver") || (commandName === "version")) {
                 Version();
             } else if (commandName === "elsa") {

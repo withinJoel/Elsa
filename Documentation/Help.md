@@ -61,6 +61,9 @@
     * For windows you can press ctrl + r.
 * `echo:` - To display something on the terminal. example: `echo:I am Joel.`
     * `echo:` - To display the output n number of times. example: `echo: I am Joel *11`
+* `type:<value>` - Identify a JSON value as Number, Boolean, Null, Array, Object or String. Plain text is String. Examples: `type:123`, `type:true`, `type:[1,2]`, `type:hello`.
+* `unique:<items>` - Remove duplicate comma separated items, keeping their first occurrence. Spaces around items are trimmed, empty items are ignored and matching is case sensitive. Example: `unique:apple,banana,apple` produces `apple,banana`.
+* `range:<start>:<end>[:<step>]` - List integers through the end when the step reaches it. The default step is 1 or -1 for descending ranges. Examples: `range:1:5`, `range:5:1`, `range:1:10:2`. Ranges are limited to 1000 values.
 * `config` - To get the configuration information.
 * `credits` - To see the credits.
 * `help` - To get a list of all the supported commands.

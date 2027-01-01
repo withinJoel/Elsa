@@ -64,6 +64,7 @@ loadScript('Modules/Customization.js');
 loadScript('Modules/Download.js');
 loadScript('Modules/Drag And Drop.js');
 loadScript('Modules/Generate.js');
+loadScript('Modules/Language.js');
 loadScript('Modules/Math.js');
 loadScript('Modules/Media.js');
 loadScript('Modules/Randomization.js');
