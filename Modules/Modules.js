@@ -1,5 +1,5 @@
 ////Version
-const currentVersion = '2027.0101.0';
+const currentVersion = '2027.0101.1';
 
 ////Load Script
 const pendingModuleLoads = [];
