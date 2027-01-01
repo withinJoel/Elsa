@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="{{BASE_URL}}">
+  <title>{{TITLE}} - Elsa Help</title>
+  <style>
+    @font-face {
+      font-family: "Poppins";
+      src: url("../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: "Poppins";
+      src: url("../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 500;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: "Poppins";
+      src: url("../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 600;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: "Poppins";
+      src: url("../node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 700;
+      font-display: block;
+    }
+
+    :root {
+      color-scheme: light;
+      --ink: #32142f;
+      --plum: #432047;
+      --pink: #ef4e98;
+      --pink-deep: #bd2b72;
+      --blush: #ffe1ec;
+      --paper: #fff9fc;
+      --line: #edcada;
+      --muted: #75546f;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 16mm 16mm 18mm;
+      background: var(--paper);
+    }
+
+    @page cover {
+      size: 13.333333in 7.5in;
+      margin: 0;
+      background: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Poppins", sans-serif;
+      font-size: 9.2pt;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .cover {
+      page: cover;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 13.333333in;
+      height: 7.5in;
+      overflow: hidden;
+      background: #fff;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .wordmark {
+      display: block;
+      width: 42%;
+      height: auto;
+    }
+
+    .content {
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .document-banner {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 13pt;
+      padding: 0 0 7pt;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 7.5pt;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .document-banner strong {
+      color: var(--pink-deep);
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .document-version { margin-left: auto; letter-spacing: .01em; text-transform: none; }
+
+    .content h1 {
+      margin: 15pt 0 7pt;
+      padding: 7pt 10pt;
+      border-left: 3pt solid var(--pink);
+      border-radius: 0 5pt 5pt 0;
+      background: linear-gradient(90deg, #ffe6ef 0%, rgba(255, 230, 239, .42) 78%, transparent 100%);
+      color: var(--ink);
+      font-size: 16pt;
+      font-weight: 600;
+      letter-spacing: -.04em;
+      line-height: 1.25;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .content h1:first-child { margin-top: 0; }
+
+    .content h2 {
+      margin: 13pt 0 5pt;
+      padding-bottom: 3pt;
+      border-bottom: .8pt solid var(--line);
+      color: var(--pink-deep);
+      font-size: 11.5pt;
+      font-weight: 600;
+      letter-spacing: -.025em;
+      line-height: 1.3;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .content h3, .content h4, .content h5, .content h6 {
+      margin: 10pt 0 4pt;
+      color: var(--plum);
+      font-size: 10pt;
+      font-weight: 600;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .content p { margin: 5pt 0 8pt; }
+    .content ul, .content ol { margin: 5pt 0 9pt; padding-left: 18pt; }
+    .content li { margin: 2pt 0; padding-left: 1pt; break-inside: avoid; }
+    .content li::marker { color: var(--pink-deep); }
+    .content li > ul, .content li > ol { margin-top: 3pt; margin-bottom: 4pt; }
+
+    .content h1#table-of-contents + ol {
+      column-count: 2;
+      column-gap: 10mm;
+    }
+
+    .content a {
+      color: #a82b68;
+      text-decoration-color: #d985a8;
+      text-underline-offset: 2px;
+    }
+
+    .content code {
+      padding: 1pt 3pt;
+      border: .5pt solid #efc5d5;
+      border-radius: 3pt;
+      background: #ffeaf2;
+      color: #742653;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .9em;
+      overflow-wrap: anywhere;
+    }
+
+    .content pre {
+      margin: 8pt 0 11pt;
+      padding: 9pt 11pt;
+      border: .8pt solid #553050;
+      border-left: 3pt solid var(--pink);
+      border-radius: 5pt;
+      background: #321b39;
+      color: #fff5fa;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .content pre code {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 8pt;
+    }
+
+    .content blockquote {
+      margin: 8pt 0;
+      padding: 7pt 10pt;
+      border-left: 3pt solid var(--pink);
+      border-radius: 0 4pt 4pt 0;
+      background: #ffedf4;
+    }
+
+    .content table {
+      width: 100%;
+      margin: 8pt 0 11pt;
+      border-collapse: collapse;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .content th, .content td {
+      padding: 4pt 6pt;
+      border: .5pt solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .content th { background: #ffe3ee; color: var(--ink); font-weight: 600; }
+    .content tr:nth-child(even) td { background: #fff1f6; }
+    .content hr { margin: 14pt 0; border: 0; border-top: 1pt solid var(--line); }
+    .content img { max-width: 100%; height: auto; }
+
+    @media screen {
+      body { width: 13.333333in; margin: 24px auto; box-shadow: 0 20px 60px rgba(50, 20, 47, .18); }
+      .cover { width: 13.333333in; height: 7.5in; }
+      .content { width: 210mm; margin: 24px auto; padding: 16mm; background: var(--paper); }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover" aria-label="Elsa help guide cover">
+    <img class="wordmark" src="assets/elsa-wordmark.png" alt="Elsa">
+  </section>
+  <main class="content">
+    <div class="document-banner"><strong>Elsa</strong><span>Command guide</span><span class="document-version">Version {{VERSION}}</span></div>
+    {{CONTENT}}
+  </main>
+</body>
+</html>

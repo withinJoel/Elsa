@@ -14,6 +14,16 @@ npm start
 
 `npm ci` replaces the installed dependency tree using the lockfile. The start lifecycle installs the Electron binary pinned by the package when it is missing, then runs `electron .`. Automatic update checks run only in packaged builds. See [update behavior](Electron.md#updates) for the installed app flow.
 
+## Update the command reference
+
+Edit [Help.md](../Documentation/Help.md), which is the source for the user guide. The pink and plum PDF layout is in [HelpTemplate.html](../Documentation/HelpTemplate.html). Regenerate the PDF from the repository root with:
+
+```powershell
+npm run help:pdf
+```
+
+This writes [Help.pdf](../Documentation/Help.pdf) using the version in `package.json`.
+
 ## Resolve files from the document
 
 [Directory.js](../Modules/Directory.js) and [Modules.js](../Modules/Modules.js) use relative URLs. In a source run the base is the directory of [index.html](../index.html). Inspect the actual targets in the renderer console.

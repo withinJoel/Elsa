@@ -39,7 +39,7 @@ Are you a terminal enthusiast who also loves browsing the web? Do you often find
 4. **That’s it!** 🎉 You're now ready to browse the web in the coolest way possible.
 
 # Documentation
-Check out the [Syntax Documentation](https://github.com/withinJoel/webshell/blob/main/Documentation/Syntax.md) for all the nitty-gritty details.
+Check out the [Help and command reference](Documentation/Help.md) for all the nitty-gritty details.
 
 # Website
 For more information, visit our [website](https://elsafoundation.pages.dev/).

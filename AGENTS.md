@@ -6,7 +6,7 @@ Keep shared instructions here. Agent-specific files should only load or point to
 
 - `App.js` runs the Electron main process. Keep privileged operations behind the narrow API in `preload.js`.
 - `index.html` loads classic renderer scripts that share globals. Check for name collisions and avoid assuming dynamically loaded scripts execute in order.
-- For terminal changes, trace keyboard handling in `Scripts/Process.js` through `runCmd` in `Modules/Commands.js` to the feature handler in `Modules/`. Register new scripts in `Modules/Modules.js` and update `Documentation/Syntax.md` when user-facing syntax changes.
+- For terminal changes, trace keyboard handling in `Scripts/Process.js` through `runCmd` in `Modules/Commands.js` to the feature handler in `Modules/`. Register new scripts in `Modules/Modules.js`. Update `Documentation/Help.md` whenever a command is added or its syntax changes, then regenerate `Documentation/Help.pdf` with `npm run help:pdf`. The PDF layout lives in `Documentation/HelpTemplate.html`.
 - Resolve renderer paths relative to `index.html`. Keep local API keys out of the repository and packaged assets.
 
 ## Run and verify

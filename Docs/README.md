@@ -9,7 +9,7 @@ Elsa runs a terminal-style interface in an Electron window. The renderer interpr
 | Add a command and verify dispatch, output and history | [Command development](Commands.md) |
 | Trace a native call or investigate an update prompt | [Electron integration](Electron.md) |
 
-For the command reference, see [Syntax](../Documentation/Syntax.md). The existing [Documentation](../Documentation/) folder also contains the user help PDF and terms.
+For the command reference, see [Help](../Documentation/Help.md). The [Documentation](../Documentation/) folder also contains the generated user help PDF and terms.
 
 ## Where to start debugging
 

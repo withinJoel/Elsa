@@ -49,7 +49,7 @@ In the existing chain, insert this branch immediately before the `ver` branch, k
     showCodePointCount(commandName.slice("codepoints:".length))
 ```
 
-Slicing preserves spaces and embedded colons. If creating a new file, add its exact path to [Modules.js](../Modules/Modules.js). Add a `codepoints` entry to `commandDictionary` in System.js for `whatis: codepoints`. That dictionary supplies descriptions only. Dispatch still requires the branch. Document the public syntax separately in [Syntax.md](../Documentation/Syntax.md).
+Slicing preserves spaces and embedded colons. If creating a new file, add its exact path to [Modules.js](../Modules/Modules.js). Add a `codepoints` entry to `commandDictionary` in System.js for `whatis: codepoints`. That dictionary supplies descriptions only. Dispatch still requires the branch. Document the public syntax separately in [Help.md](../Documentation/Help.md), then run `npm run help:pdf` to regenerate the PDF.
 
 | Test after adding the example | Expected output |
 | --- | --- |

@@ -16,6 +16,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const { autoUpdater } = electronUpdater;
 const execFileAsync = promisify(execFile);
+const buildingHelpPdf = process.argv.includes('--help-pdf');
 
 let currentWorkingDirectory = os.homedir();
 let previousWorkingDirectory = null;
@@ -53,11 +54,11 @@ function limitCommandOutput(output) {
   return `${output.slice(0, maxCharacters)}\n\nOutput truncated. Run the command in a full terminal for the complete result.`;
 }
 
-// Initialize electron-context-menu with default settings
-contextMenu({
-  showInspectElement: true, // Disable the "Inspect Element" option
-  // Add more customization options as needed
-});
+if (!buildingHelpPdf) {
+  contextMenu({
+    showInspectElement: true,
+  });
+}
 
 // Function to create the main application window
 function createWindow() {
@@ -133,15 +134,29 @@ function createWindow() {
 }
 
 // Electron app lifecycle events
-app.whenReady().then(() => {
-  createWindow();
-  checkForUpdates();
-
-  app.on('activate', () => {
-    // On macOS, recreate a window when the dock icon is clicked and there are no other windows open.
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+if (buildingHelpPdf) {
+  app.whenReady().then(async () => {
+    try {
+      const { generateHelpPdf } = await import('./Scripts/generate-help-pdf.mjs');
+      await generateHelpPdf();
+    } catch (error) {
+      console.error(`Could not generate Help.pdf: ${error?.stack || error}`);
+      process.exitCode = 1;
+    } finally {
+      app.quit();
+    }
   });
-});
+} else {
+  app.whenReady().then(() => {
+    createWindow();
+    checkForUpdates();
+
+    app.on('activate', () => {
+      // On macOS, recreate a window when the dock icon is clicked and there are no other windows open.
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+  });
+}
 
 app.on('window-all-closed', () => {
   // On macOS, it's common for applications to stay open until the user explicitly quits.
