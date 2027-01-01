@@ -10,6 +10,7 @@ import { exec, execFile } from 'child_process'; // To execute fixed OS commands 
 import { promisify } from 'node:util';
 import fs from 'node:fs/promises';
 import electronUpdater from 'electron-updater';
+import { formatReleaseNotes } from './Scripts/format-release-notes.mjs';
 
 // Handle __dirname and __filename in ESM
 const __filename = fileURLToPath(import.meta.url);
@@ -169,21 +170,6 @@ app.on('window-all-closed', () => {
 let isCheckingForUpdates = false;
 let isUpdatePromptOpen = false;
 let pendingReleaseNotes = '';
-
-function formatReleaseNotes(releaseNotes) {
-  if (typeof releaseNotes === 'string' && releaseNotes.trim()) {
-    return releaseNotes.trim();
-  }
-
-  if (Array.isArray(releaseNotes)) {
-    const notes = releaseNotes
-      .map((entry) => typeof entry === 'string' ? entry : entry?.note)
-      .filter((note) => typeof note === 'string' && note.trim());
-    if (notes.length > 0) return notes.join('\n\n');
-  }
-
-  return 'No commit messages were included with this release.';
-}
 
 autoUpdater.autoDownload = false;
 
