@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="{{BASE_URL}}">
-  <title>{{TITLE}} - Elsa Help</title>
+  <title>{{TITLE}} - Help</title>
   <style>
     @font-face {
       font-family: "Poppins";
@@ -57,7 +57,7 @@
     }
 
     @page cover {
-      size: 13.333333in 7.5in;
+      size: A4 portrait;
       margin: 0;
       background: #fff;
     }
@@ -81,8 +81,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 13.333333in;
-      height: 7.5in;
+      width: 100%;
+      height: 297mm;
       overflow: hidden;
       background: #fff;
       page-break-after: always;
@@ -91,7 +91,7 @@
 
     .wordmark {
       display: block;
-      width: 42%;
+      width: 60%;
       height: auto;
     }
 
@@ -241,8 +241,8 @@
     .content img { max-width: 100%; height: auto; }
 
     @media screen {
-      body { width: 13.333333in; margin: 24px auto; box-shadow: 0 20px 60px rgba(50, 20, 47, .18); }
-      .cover { width: 13.333333in; height: 7.5in; }
+      body { width: 210mm; margin: 24px auto; box-shadow: 0 20px 60px rgba(50, 20, 47, .18); }
+      .cover { width: 210mm; height: 297mm; }
       .content { width: 210mm; margin: 24px auto; padding: 16mm; background: var(--paper); }
     }
   </style>
